@@ -1,0 +1,9 @@
+{
+  "id": "agents-workers",
+  "name": "Agents Workers",
+  "description": "Exposes gateway-authenticated HTTP endpoints and tracks active agent runs for the Agents Workers browser extension.",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false
+  }
+}

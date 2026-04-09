@@ -1,0 +1,19 @@
+{
+  "manifest_version": 3,
+  "name": "OpenClaw Office",
+  "version": "0.4.4",
+  "description": "Connect to your OpenClaw gateway and view active agent runs (Agents Workers plugin).",
+  "permissions": ["storage", "tabs"],
+  "host_permissions": ["http://localhost/*", "http://127.0.0.1/*", "https://*/*"],
+  "action": {
+    "default_title": "Agents Workers",
+    "default_popup": "popup.html"
+  },
+  "options_page": "options.html",
+  "web_accessible_resources": [
+    {
+      "resources": ["models/*", "vendor/*"],
+      "matches": ["<all_urls>"]
+    }
+  ]
+}

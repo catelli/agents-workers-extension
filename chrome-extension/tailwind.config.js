@@ -1,0 +1,45 @@
+/** @type {import('tailwindcss').Config} */
+module.exports = {
+  content: ["./*.html", "./*.js", "./office/**/*.js", "!./node_modules/**"],
+  safelist: [
+    "from-violet-500/30",
+    "to-fuchsia-600/25",
+    "from-emerald-400/30",
+    "to-cyan-500/25",
+    "ring-emerald-400/50",
+    "ring-slate-600/50",
+    "shadow-[0_0_12px_rgba(52,211,153,0.35)]",
+    "text-violet-100",
+    "text-emerald-100",
+    // Chat bubble dynamic classes (inside template literals — not detected by JIT scanner)
+    "max-w-[78%]",
+    "max-w-[82%]",
+    "min-h-[24px]",
+    "text-[9px]",
+    "text-[10px]",
+    "text-[11px]",
+    "text-[13px]",
+    "bg-[#0d1117]",
+    "rounded-2xl",
+    "rounded-tl-sm",
+    "rounded-tr-sm",
+    "px-3.5",
+    "py-2.5",
+    "py-3",
+    "gap-2.5",
+    "gap-3",
+    "h-7",
+    "w-7",
+    "h-6",
+    "w-6",
+    "focus-within:border-cyan-600/60",
+  ],
+  theme: {
+    extend: {
+      boxShadow: {
+        glow: "0 0 24px -4px rgba(52, 211, 153, 0.25)",
+      },
+    },
+  },
+  plugins: [],
+};

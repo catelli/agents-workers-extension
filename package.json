@@ -1,0 +1,7 @@
+{
+  "name": "agents-workers-extension",
+  "private": true,
+  "workspaces": [
+    "openclaw-plugin"
+  ]
+}

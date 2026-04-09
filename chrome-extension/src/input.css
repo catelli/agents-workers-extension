@@ -1,0 +1,11 @@
+/* Custom extension styles — import before Tailwind so PostCSS merges everything */
+@import "../office.css";
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Smooth font rendering in extension pages */
+body {
+  -webkit-font-smoothing: antialiased;
+}

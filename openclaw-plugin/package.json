@@ -1,0 +1,29 @@
+{
+  "name": "@agents-workers/openclaw-plugin",
+  "version": "0.2.1",
+  "type": "module",
+  "description": "OpenClaw plugin: HTTP snapshot of active agents for the Agents Workers Chrome extension",
+  "license": "MIT",
+  "openclaw": {
+    "extensions": ["./src/index.ts"],
+    "compat": {
+      "pluginApi": ">=2026.4.1",
+      "minGatewayVersion": "2026.4.1"
+    },
+    "build": {
+      "openclawVersion": "2026.4.1",
+      "pluginSdkVersion": "2026.4.1"
+    }
+  },
+  "peerDependencies": {
+    "openclaw": ">=2026.4.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "openclaw": "2026.4.1",
+    "typescript": "^5.7.0"
+  },
+  "scripts": {
+    "check": "tsc --noEmit"
+  }
+}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Agents Workers — Configuração</title>
+    <link rel="stylesheet" href="styles/built.css" />
+  </head>
+  <body class="min-h-screen bg-gradient-to-b from-slate-950 via-slate-900 to-slate-950 text-slate-100 antialiased">
+    <div class="mx-auto max-w-lg px-5 py-8">
+      <header class="mb-8 flex items-start gap-4">
+        <div
+          class="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-emerald-400/20 to-cyan-500/20 ring-1 ring-emerald-500/30"
+        >
+          <svg class="h-6 w-6 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              stroke-width="2"
+              d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"
+            />
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl font-bold tracking-tight text-white">Gateway OpenClaw</h1>
+          <p class="mt-1 text-sm text-slate-400">URL e token usados pela extensão para o endpoint Agents Workers.</p>
+        </div>
+      </header>
+
+      <div class="rounded-2xl border border-slate-700/80 bg-slate-800/40 p-5 shadow-xl ring-1 ring-white/5">
+        <p class="mb-4 text-sm leading-relaxed text-slate-400">
+          URL pública do gateway <span class="text-slate-300">sem barra no fim</span> (ex. ngrok).
+        </p>
+        <p class="mb-6 rounded-lg border border-amber-500/20 bg-amber-950/30 px-3 py-2 text-xs text-amber-100/90">
+          SSH não é usado pela extensão — apenas HTTPS e token.
+        </p>
+
+        <label class="mb-4 block">
+          <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">URL base</span>
+          <input
+            type="url"
+            id="gatewayBase"
+            placeholder="https://xxxx.ngrok-free.dev"
+            autocomplete="off"
+            class="w-full rounded-xl border border-slate-600 bg-slate-900/80 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          />
+        </label>
+
+        <label class="mb-4 block">
+          <span class="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-400">Token do gateway</span>
+          <input
+            type="password"
+            id="gatewayToken"
+            placeholder="Token OpenClaw"
+            autocomplete="off"
+            class="w-full rounded-xl border border-slate-600 bg-slate-900/80 px-3 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-emerald-500/60 focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+          />
+        </label>
+
+        <p class="mb-4 text-xs text-slate-500">
+          Enviado como <code class="rounded bg-slate-900 px-1 py-0.5 text-emerald-300/90">Authorization: Bearer …</code> se não colares
+          <code class="text-slate-400">Bearer</code> completo.
+        </p>
+
+        <label class="mb-6 flex cursor-pointer items-start gap-3 rounded-xl border border-slate-700/60 bg-slate-900/50 p-3">
+          <input type="checkbox" id="ngrokSkipBrowserWarning" class="mt-1 h-4 w-4 rounded border-slate-500 text-emerald-600 focus:ring-emerald-500/40" />
+          <span class="text-sm text-slate-300">
+            Cabeçalho <span class="font-mono text-xs text-cyan-300/90">ngrok-skip-browser-warning</span> (túneis ngrok gratuitos)
+          </span>
+        </label>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            id="save"
+            class="rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:bg-emerald-500"
+          >
+            Guardar
+          </button>
+          <button
+            type="button"
+            id="test"
+            class="rounded-xl border border-slate-600 bg-slate-800/80 px-4 py-2.5 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
+          >
+            Testar ligação
+          </button>
+          <span id="status" class="text-sm text-slate-400" aria-live="polite"></span>
+        </div>
+      </div>
+    </div>
+    <script src="config.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

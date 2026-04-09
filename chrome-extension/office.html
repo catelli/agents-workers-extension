@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Escritório — Agents Workers</title>
+    <!-- Tailwind + office.css (merged via src/input.css → npm run build:css) -->
+    <link rel="stylesheet" href="styles/built.css" />
+  </head>
+  <body class="flex h-screen min-h-0 flex-col overflow-hidden bg-slate-950 text-slate-100">
+    <header
+      class="flex shrink-0 items-center justify-between border-b border-slate-800 bg-slate-900/90 px-4 py-2 backdrop-blur"
+    >
+      <div class="flex items-center gap-3">
+        <h1 class="text-lg font-bold tracking-tight text-white">Escritório virtual</h1>
+        <span class="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-semibold uppercase text-emerald-300">3D</span>
+      </div>
+      <div class="flex gap-2">
+        <button
+          type="button"
+          id="btn-hire-open"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white shadow hover:bg-emerald-500"
+        >
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+          </svg>
+          Contratar
+        </button>
+        <button
+          type="button"
+          id="btn-refresh"
+          class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium hover:border-emerald-500/50"
+        >
+          Atualizar
+        </button>
+        <button
+          type="button"
+          id="btn-open-settings"
+          class="rounded-lg border border-slate-600 bg-slate-800 px-3 py-1.5 text-xs font-medium hover:border-emerald-500/50"
+        >
+          Ajustes
+        </button>
+      </div>
+    </header>
+
+    <div
+      id="gw-banner"
+      class="hidden shrink-0 border-b border-amber-500/30 bg-amber-950/40 px-4 py-2 text-center text-sm text-amber-100"
+    >
+      Configura a URL do gateway nas opções da extensão para carregar o escritório.
+    </div>
+
+    <div class="flex min-h-0 flex-1">
+      <!-- Sidebar lateral -->
+      <aside class="office-sidebar">
+        <div id="sidebar-rooms"></div>
+        <div id="sidebar-agents"></div>
+      </aside>
+
+      <!-- 3D (ocupa todo o espaço restante, incluindo por baixo do chat) -->
+      <main class="relative min-w-0 flex-1 bg-slate-950">
+        <canvas id="office-canvas" class="block h-full w-full"></canvas>
+        <!-- Etiquetas nome / função por cima dos avatares (posição sincronizada em JS) -->
+        <div
+          id="avatar-labels-overlay"
+          class="pointer-events-none absolute inset-0 z-10 overflow-hidden"
+          aria-hidden="true"
+        ></div>
+        <p class="pointer-events-none absolute bottom-3 left-3 z-[5] rounded-lg bg-black/50 px-2 py-1 text-[10px] text-slate-400">
+          Arrasta para orbitar · clica num posto para selecionar
+        </p>
+        <button
+          type="button"
+          id="btn-office-all-seated"
+          class="office-seated-fab"
+          title="Mandar todos os workers às mesas ou voltar a vaguear"
+        >
+          Sentar nas mesas
+        </button>
+      </main>
+
+      <!-- Painel de chat — flutuante, fixed, glassmorphism -->
+      <aside id="chat-panel" class="chat-panel-float">
+
+        <!-- Tab bar -->
+        <div class="flex shrink-0 border-b border-slate-800/80">
+          <button
+            id="tab-geral"
+            data-tab="geral"
+            class="chat-tab flex-1 border-b-2 border-cyan-500 px-3 py-2.5 text-xs font-semibold text-cyan-300 transition-colors"
+          >
+            Chat Geral
+            <span id="sse-dot" class="ml-1.5 inline-block h-1.5 w-1.5 rounded-full bg-slate-600" title="Ligação em tempo real"></span>
+          </button>
+          <button
+            id="tab-direto"
+            data-tab="direto"
+            class="chat-tab flex-1 border-b-2 border-transparent px-3 py-2.5 text-xs font-medium text-slate-500 transition-colors hover:text-slate-300"
+          >
+            <span id="tab-direto-label" class="truncate">Direto</span>
+          </button>
+        </div>
+
+        <!-- Aba Geral -->
+        <section id="panel-geral" class="flex min-h-0 flex-1 flex-col">
+          <div id="msg-list-geral" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2 py-3"></div>
+
+          <!-- Input área do Chat Geral -->
+          <div class="shrink-0 border-t border-slate-800/60 p-2 space-y-1.5">
+            <!-- Selector de destinatário -->
+            <div class="flex items-center gap-2">
+              <span class="shrink-0 text-[10px] text-slate-500">Para:</span>
+              <select id="geral-target"
+                class="flex-1 rounded-lg border border-slate-700/60 bg-slate-800/80 px-2 py-1 text-xs text-slate-200 focus:border-cyan-600/60 focus:outline-none">
+                <option value="">— escolhe um agente —</option>
+              </select>
+            </div>
+            <form id="geral-chat-form">
+              <div class="flex items-end gap-2 rounded-xl border border-slate-700/60 bg-slate-800/60 px-3 py-2 focus-within:border-cyan-600/60 transition-colors">
+                <textarea
+                  id="geral-msg-text"
+                  rows="1"
+                  placeholder="Mensagem… (Enter para enviar)"
+                  class="max-h-32 min-h-[24px] flex-1 resize-none bg-transparent text-sm text-slate-100 placeholder-slate-500 focus:outline-none leading-6"
+                ></textarea>
+                <button type="submit"
+                  class="mb-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-600 text-white hover:bg-cyan-500 transition-colors">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M3.105 2.289a.75.75 0 00-.826.95l1.903 6.932a.75.75 0 00.58.545l5.442.908a.75.75 0 010 1.492l-5.442.908a.75.75 0 00-.58.545L2.279 20.66a.75.75 0 00.826.95l14.25-7a.75.75 0 000-1.35l-14.25-7z"/>
+                  </svg>
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- Aba Direto -->
+        <section id="panel-direto" class="hidden min-h-0 flex-1 flex-col">
+          <!-- Hidden inputs used by vacation/fire buttons -->
+          <input id="msg-to" type="hidden" />
+
+          <!-- Agent header -->
+          <div class="flex shrink-0 items-center gap-2 border-b border-slate-800/60 px-3 py-2">
+            <div id="chat-avatar" class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-700 text-[10px] font-bold text-white">—</div>
+            <span id="chat-target" class="text-xs font-medium text-slate-300 truncate">—</span>
+            <div class="ml-auto flex gap-1.5">
+              <button type="button" id="btn-vacation"
+                class="rounded-md border border-slate-700 px-2 py-0.5 text-[10px] text-slate-400 hover:border-amber-500/50 hover:text-amber-300 transition-colors">
+                Férias
+              </button>
+              <button type="button" id="btn-fire"
+                class="rounded-md border border-rose-900/60 px-2 py-0.5 text-[10px] text-rose-400/80 hover:border-rose-500 hover:text-rose-300 transition-colors">
+                Demitir
+              </button>
+            </div>
+          </div>
+
+          <!-- Messages -->
+          <div id="msg-list-direto" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-2 py-3"></div>
+
+          <!-- Input area -->
+          <div class="shrink-0 border-t border-slate-800/60 p-2">
+            <form id="chat-form">
+              <div class="flex items-end gap-2 rounded-xl border border-slate-700/60 bg-slate-800/60 px-3 py-2 focus-within:border-cyan-600/60 transition-colors">
+                <textarea
+                  id="msg-text"
+                  rows="1"
+                  placeholder="Mensagem… (Enter para enviar)"
+                  class="max-h-32 min-h-[24px] flex-1 resize-none bg-transparent text-sm text-slate-100 placeholder-slate-500 focus:outline-none leading-6"
+                ></textarea>
+                <button type="submit"
+                  class="mb-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-cyan-600 text-white hover:bg-cyan-500 transition-colors disabled:opacity-40">
+                  <svg class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M3.105 2.289a.75.75 0 00-.826.95l1.903 6.932a.75.75 0 00.58.545l5.442.908a.75.75 0 010 1.492l-5.442.908a.75.75 0 00-.58.545L2.279 20.66a.75.75 0 00.826.95l14.25-7a.75.75 0 000-1.35l-14.25-7z"/>
+                  </svg>
+                </button>
+              </div>
+              <p class="mt-1 text-center text-[9px] text-slate-600">Enter envia · Shift+Enter nova linha</p>
+            </form>
+          </div>
+        </section>
+
+      </aside>
+    </div>
+
+    <!-- Modal Contratar -->
+    <div
+      id="hire-modal"
+      class="office-modal-overlay hidden items-center justify-center"
+      aria-modal="true"
+      role="dialog"
+      aria-labelledby="hire-modal-title"
+      aria-hidden="true"
+    >
+      <div class="office-modal-sheet w-full max-w-md rounded-2xl p-6">
+        <div class="mb-5 flex items-center justify-between">
+          <div>
+            <h2 id="hire-modal-title" class="text-base font-bold text-white">Contratar agente</h2>
+            <p class="mt-0.5 text-xs text-slate-400">Preenche os dados e confirma.</p>
+          </div>
+          <button
+            type="button"
+            id="btn-hire-close"
+            class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            aria-label="Fechar"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="hire-form" class="space-y-3">
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-300" for="hire-name">Nome</label>
+            <input
+              id="hire-name"
+              required
+              placeholder="Ex: Ana Ferreira"
+              class="w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-300" for="hire-role">Cargo</label>
+            <input
+              id="hire-role"
+              required
+              placeholder="Ex: Engenheira de Software"
+              class="w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+          </div>
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-300" for="hire-skills">Skills</label>
+            <input
+              id="hire-skills"
+              placeholder="Ex: typescript, python, análise de dados"
+              class="w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-emerald-500 focus:outline-none"
+            />
+            <p class="mt-1 text-[10px] text-slate-500">Palavras-chave separadas por vírgula.</p>
+          </div>
+          <div class="flex gap-3 pt-1">
+            <button
+              type="button"
+              id="btn-hire-cancel"
+              class="flex-1 rounded-lg border border-slate-600 py-2 text-sm text-slate-300 hover:bg-slate-800"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              class="flex-1 rounded-lg bg-emerald-600 py-2 text-sm font-semibold text-white hover:bg-emerald-500"
+            >
+              Contratar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Modal Configurar Agente -->
+    <div
+      id="edit-agent-modal"
+      class="office-modal-overlay hidden items-center justify-center"
+      aria-modal="true"
+      role="dialog"
+      aria-labelledby="edit-agent-modal-title"
+      aria-hidden="true"
+    >
+      <div
+        class="office-modal-sheet flex w-full max-w-lg flex-col gap-0 rounded-2xl p-6"
+        style="max-height: 90vh"
+      >
+        <!-- Header -->
+        <div class="mb-4 flex items-center justify-between shrink-0">
+          <div>
+            <h2 id="edit-agent-modal-title" class="text-base font-bold text-white">Configurar agente</h2>
+            <p class="mt-0.5 text-xs text-slate-400">Edita o perfil e o ficheiro de memória do agente.</p>
+          </div>
+          <button
+            type="button"
+            id="btn-edit-agent-close"
+            class="rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            aria-label="Fechar"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <form id="edit-agent-form" class="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto">
+          <input type="hidden" id="edit-agent-id" />
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-300" for="edit-agent-name">Nome</label>
+              <input
+                id="edit-agent-name"
+                required
+                placeholder="Ex: Ana Ferreira"
+                class="w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-violet-500 focus:outline-none"
+              />
+            </div>
+            <div>
+              <label class="mb-1 block text-xs font-medium text-slate-300" for="edit-agent-role">Cargo</label>
+              <input
+                id="edit-agent-role"
+                required
+                placeholder="Ex: Engenheira de Software"
+                class="w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-violet-500 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="mb-1 block text-xs font-medium text-slate-300" for="edit-agent-skills">Skills</label>
+            <input
+              id="edit-agent-skills"
+              placeholder="Ex: typescript, python, análise de dados"
+              class="w-full rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-violet-500 focus:outline-none"
+            />
+            <p class="mt-1 text-[10px] text-slate-500">Palavras-chave separadas por vírgula.</p>
+          </div>
+
+          <!-- Memory file editor -->
+          <div class="flex min-h-0 flex-1 flex-col">
+            <div class="mb-1 flex items-center justify-between">
+              <label class="text-xs font-medium text-slate-300" for="edit-agent-memory">
+                Ficheiro de memória
+                <span class="ml-1 text-[10px] text-slate-500">(AGENTS.md)</span>
+              </label>
+              <button
+                type="button"
+                id="btn-edit-agent-regen"
+                class="rounded-md border border-slate-700 px-2 py-0.5 text-[10px] text-slate-400 hover:border-violet-500/60 hover:text-violet-300 transition-colors"
+                title="Regenerar conteúdo padrão a partir do nome, cargo e skills"
+              >
+                ↺ Regenerar padrão
+              </button>
+            </div>
+            <textarea
+              id="edit-agent-memory"
+              rows="10"
+              placeholder="A carregar…"
+              class="min-h-[180px] flex-1 resize-none rounded-lg border border-slate-600 bg-slate-950 px-3 py-2 font-mono text-xs text-slate-100 placeholder-slate-500 focus:border-violet-500 focus:outline-none leading-relaxed"
+            ></textarea>
+            <p class="mt-1 text-[10px] text-slate-500">
+              Este ficheiro define a persona e as regras do agente. Markdown suportado.
+            </p>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex gap-3 pt-1 shrink-0">
+            <button
+              type="button"
+              id="btn-edit-agent-cancel"
+              class="flex-1 rounded-lg border border-slate-600 py-2 text-sm text-slate-300 hover:bg-slate-800"
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              id="btn-edit-agent-save"
+              class="flex-1 rounded-lg bg-violet-600 py-2 text-sm font-semibold text-white hover:bg-violet-500 disabled:opacity-50"
+            >
+              Guardar
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script src="vendor/marked.min.js"></script>
+    <script src="config.js"></script>
+    <script type="module" src="office/main.js"></script>
+  </body>
+</html>
